@@ -1,3 +1,4 @@
+import {variants,compress} from "./images";
 import conf from "../conf/conf.js";
 import { Client, ID, Databases, Storage, Query } from "appwrite";
 import { Permission, Role } from "appwrite";
@@ -101,30 +102,29 @@ export class Service {
   // file upload service
 
   async uploadFile(file, uid) {
-    try {
-      return await this.bucket.createFile(
-        conf.appwriteBucketId,
-        ID.unique(),
-        file,
-        permissions(uid, "inactive")
-      );
-    } catch (error) {
-      throw error;
-    }
+    const files = await compress(file);
+    const id="cover_"+ID.unique().slice(0,20);
+    const [cover,thumb]=variants(id);
+    const upload=(key,file)=>this.bucket.createFile(conf.appwriteBucketId,key,file,permissions(uid,"inactive"));
+    const result=await upload(cover,files[0]);
+    try {await upload(thumb,files[1]);return result}
+    catch(error){await this.deleteFile(cover);throw error}
   }
 
-  setImageAccess(id, uid, status) {
-    return this.bucket.updateFile(conf.appwriteBucketId, id, undefined, permissions(uid,status));
+  async setImageAccess(id, uid, status) {
+    const results=await Promise.allSettled(variants(id).map(key=>
+      this.bucket.updateFile(conf.appwriteBucketId,key,undefined,permissions(uid,status))));
+    const failed=results.find(r=>r.status==="rejected");
+    if(failed)throw failed.reason;
   }
 
-  async deleteFile(fileId) {
-    try {
-      await this.bucket.deleteFile(conf.appwriteBucketId, fileId);
-      return true;
-    } catch (error) {
-      console.log("Appwrite serive :: deleteFile :: error", error);
-      return false;
-    }
+  async deleteFile(id) {
+    const results=await Promise.allSettled(variants(id).map(key=>this.bucket.deleteFile(conf.appwriteBucketId,key)));
+    return results.every(r=>r.status==="fulfilled");
+  }
+
+  getThumbnail(id){
+    return this.getFilePreview(variants(id).at(-1));
   }
 
   getFilePreview(fileId) {

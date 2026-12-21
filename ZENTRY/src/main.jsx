@@ -1,3 +1,4 @@
+import {VerifyEmail} from "./components/Verify";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
     path: "/",
     element: <App />,
     children: [
+      {path:"/verify",element:<VerifyEmail/>},
       {
         path: "/",
         element: <Home />,

@@ -1,3 +1,5 @@
+import Export from "../Export";
+import Theme from "../Theme";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -48,6 +50,7 @@ export default function Header() {
       <Link to="/" aria-label="Zentry home" onClick={() => window.scrollTo(0,0)}><Logo /></Link>
       <div className="links">
         <NavLink className="explore" to="/">Explore</NavLink>
+        <Theme />
         {user ? <NavLink to="/all-posts">Library</NavLink> : <Link to="/login">Sign in</Link>}
         <Link className="pill" to={user ? "/add-post" : "/signup"}>
           <PenLine size={16}/>{user ? "Write" : "Get started"}
@@ -55,7 +58,7 @@ export default function Header() {
         {user && <div className="account" ref={menu}>
           <button className="avatar" ref={toggle} aria-expanded={open} aria-label={"Account for " + name}
             title={name} onClick={() => setOpen(v => !v)}>{initial}</button>
-          {open && <div className="profile"><strong>{name}</strong><LogoutBtn /></div>}
+          {open && <div className="profile"><strong>{name}</strong><Export uid={user.$id}/><LogoutBtn /></div>}
         </div>}
       </div>
     </nav>

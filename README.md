@@ -11,7 +11,7 @@ Zentry is a blogging platform for reading public stories, writing private drafts
 - Browse the newest published stories or search titles without signing in.
 - Create an account, then open **Write** to add a title, URL slug, rich text and a cover image.
 - Choose **Private draft** to save a work in progress. Find it again under **Library → Drafts**.
-- Select **Published** to share the story. Edit the title or body later without changing its URL.
+- Confirm your email from the editor and select **Published** to share the story. Edit the title or body later without changing its URL.
 - Use the initial in the upper-right corner to check the signed-in name or log out. As the reader scrolls, the sticky header collapses the Zentry wordmark to a single Z.
 
 ## Screenshots
@@ -19,6 +19,32 @@ Zentry is a blogging platform for reading public stories, writing private drafts
 | Reading a published story | Signed-in mobile home |
 | --- | --- |
 | <img src="docs/story.jpg" alt="Testing post with its pixel-art cover and story text" width="680"> | <img src="docs/mobile.jpg" alt="Mobile homepage with the account initial, Library and Write controls" width="200"> |
+
+| Dark mode | Mobile dark mode |
+| --- | --- |
+| <img src="docs/dark-home.jpg" alt="Dark mode with the Testing story" width="680"> | <img src="docs/dark-mobile.jpg" alt="Signed-in mobile homepage in dark mode" width="200"> |
+
+## Performance and themes
+
+- The first visit follows the device theme. The sun or moon control saves a browser preference before the next page paints.
+- Home and Library render nine stories per page. A tenth row controls **Load more**. The cursor follows the last displayed story. Lists request only the ID, creation date, title, status and cover ID. Articles load separately.
+- Title searches wait 300 ms before querying Appwrite. Filters run on the database. Loading placeholders reserve space while requests complete.
+- An in-memory cache holds up to 24 result pages for 30 seconds and shares identical in-flight requests. Local saves, deletes and logout clear it. Returning readers may see a stale card briefly after another author changes a post.
+- New covers accept JPEG, PNG and WebP up to 5 MiB and 25 megapixels. The browser generates WebP versions with maximum edges of 1600 and 560 pixels. Feed cards lazy-load thumbnails. Older uploads keep their original URL. Both new files follow the story visibility and deletion lifecycle.
+
+## Publishing and abuse controls
+
+The editor checks email verification before publishing, allows private drafts and checks for ten existing stories created within the past 24 hours. It also spaces new stories by 30 seconds in the current browser. Signup uses a honeypot and a simple arithmetic prompt for fast submissions or repeated errors. Readers can open a public GitHub report from a published story. Keep personal details out of issue reports.
+
+These checks run in the client. They are bypassable by direct API calls and do not replace server-side quotas, enforced verification, CAPTCHA or private moderation. Appwrite row and file permissions remain the access boundary. Add the deployed hostname as a web platform and allow the **/verify** callback.
+
+## Export and backup
+
+The account menu offers **Export my stories** as JSON. This includes text, metadata and image IDs, not image binaries.
+
+For an operator backup, run [backup.mjs](ZENTRY/scripts/backup.mjs) from a trusted host using Node 22.12+ and installed dependencies. Supply a read-only Appwrite key with document and file list/read access in `APPWRITE_BACKUP_KEY` and an absolute private directory outside the repo in `ZENTRY_BACKUP_DIR`. Never prefix that key with VITE or commit it. The script targets this production project and saves a timestamped manifest and files. It excludes Auth accounts. Incomplete runs end in `.partial`.
+
+[Weekly cron example](ZENTRY/scripts/weekly.cron) runs Sundays at 03:00 host time after you configure paths and install it. Scheduling is **not enabled by default**. Protect the environment file and backup destination, set retention and test recovery. Each full download consumes bandwidth.
 
 ## Architecture
 
@@ -69,7 +95,7 @@ VITE_APPWRITE_BUCKET_ID=
 
 From `ZENTRY/`, run `npm run build` and then `npm run preview` to inspect the production build. The output directory is `dist/`.
 
-The live site uses manual Appwrite Sites deployments. For the existing prebuilt upload configuration, archive the contents of `dist/` with `tar -czf ../zentry.tar.gz -C dist index.html assets`. Upload the archive under **Sites → Zentry → Deployments**. Keep the fallback file set to `index.html`. A GitHub push alone does not publish the site.
+The live site uses manual Appwrite Sites deployments. For the existing prebuilt upload configuration, archive the contents of `dist/` with `tar -czf ../zentry.tar.gz -C dist index.html assets`. Upload the archive under **Sites → Zentry → Deployments**. Keep the fallback file set to `index.html`. A GitHub push alone does not publish the site. After activation, compare the live index with the local build, then commit the SHA-256 of dist/index.html in [.github/appwrite-index.sha256](.github/appwrite-index.sha256). The [release workflow](.github/workflows/appwrite-release.yml) verifies the served HTML and records the production URL in GitHub Deployments.
 
 ## Verification
 

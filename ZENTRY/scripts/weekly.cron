@@ -1,0 +1,2 @@
+# Install in a trusted user's crontab after setting the absolute paths in the example.
+0 3 * * 0 cd /srv/Zentry/ZENTRY && /usr/bin/node --env-file=/etc/zentry-backup.env scripts/backup.mjs

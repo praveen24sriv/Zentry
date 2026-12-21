@@ -1,3 +1,4 @@
+import {resetFeed} from "../appwrite/feed";
 import DOMPurify from "dompurify";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -26,9 +27,9 @@ export default function Post() {
 
   const deletePost = () => {
     if (!window.confirm("Delete this story and its cover image?")) return;
-    appwriteService.deletePost(post.$id).then((status) => {
+    appwriteService.deletePost(post.$id).then(async (status) => {
       if (status) {
-        appwriteService.deleteFile(post.featuredImage);
+        resetFeed(); await appwriteService.deleteFile(post.featuredImage);
         navigate("/");
       }
     });
@@ -61,7 +62,8 @@ export default function Post() {
           <h1 className="text-2xl font-bold">{post.title}</h1>
         </div>
         <div className="browser-css">{parse(DOMPurify.sanitize(post.content || "", {USE_PROFILES:{html:true}, FORBID_TAGS:["style","form"], FORBID_ATTR:["style"]}))}</div>
+        {!isAuthor && post.status==="active" && <a className="report" target="_blank" rel="noopener noreferrer" href={"https://github.com/praveen24sriv/Zentry/issues/new?title="+encodeURIComponent("Report story: "+post.$id)}>Report story on GitHub (public)</a>}
       </Container>
     </div>
-  ) : null;
+  ) : <div className="article skeleton" role="status" aria-label="Loading story"/>;
 }
