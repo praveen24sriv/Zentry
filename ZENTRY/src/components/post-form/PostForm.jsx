@@ -25,9 +25,7 @@ export default function PostForm({ post }) {
         ? await appwriteService.uploadFile(data.image[0])
         : null;
 
-      if (file) {
-        appwriteService.deleteFile(post.featuredImage);
-      }
+      if (data.image[0] && !file) return;
 
       const dbPost = await appwriteService.updatePost(post.$id, {
         ...data,
@@ -35,6 +33,7 @@ export default function PostForm({ post }) {
       });
 
       if (dbPost) {
+        if (file) await appwriteService.deleteFile(post.featuredImage);
         navigate(`/post/${dbPost.$id}`);
       }
     } else {

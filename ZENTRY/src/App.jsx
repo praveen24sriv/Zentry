@@ -14,13 +14,13 @@ function App() {
     authService
       .getCurrentUser()
       .then((userData) => {
-        console.log("Current User:", userData); // Add this line to check user
         if (userData) {
           dispatch(login({ userData }));
         } else {
           dispatch(logout());
         }
       })
+      .catch(() => dispatch(logout()))
       .finally(() => setLoading(false));
   }, []);
 
