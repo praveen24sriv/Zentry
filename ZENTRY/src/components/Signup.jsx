@@ -10,7 +10,7 @@ function Signup() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
   const dispatch = useDispatch();
-  const { register, handleSubmit } = useForm();
+  const { register, handleSubmit, formState: {isSubmitting} } = useForm();
 
   const create = async (data) => {
     setError("");
@@ -27,17 +27,9 @@ function Signup() {
   };
 
   return (
-    <div className="flex items-center justify-center">
-      <div
-        className={`mx-auto w-full max-w-lg bg-gray-100 rounded-xl p-10 border border-black/10`}
-      >
-        <div className="mb-2 flex justify-center">
-          <span className="inline-block w-full max-w-[100px]">
-            <Logo width="100%" />
-          </span>
-        </div>
+    <div className="auth"><div className="art" aria-hidden="true"></div><div>
         <h2 className="text-center text-2xl font-bold leading-tight">
-          Sign up to create account
+          Join Zentry
         </h2>
         <p className="mt-2 text-center text-base text-black/60">
           Already have an account?&nbsp;
@@ -54,7 +46,7 @@ function Signup() {
           <div className="space-y-5">
             <Input
               label="Full Name: "
-              placeholder="Enter your full name"
+              required placeholder="Enter your full name"
               {...register("name", {
                 required: true,
               })}
@@ -62,25 +54,21 @@ function Signup() {
             <Input
               label="Email: "
               placeholder="Enter your email"
-              type="email"
+              type="email" required
               {...register("email", {
                 required: true,
-                validate: {
-                  matchPatern: (value) =>
-                    /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(value) ||
-                    "Email address must be a valid address",
-                },
+
               })}
             />
             <Input
               label="Password: "
-              type="password"
-              placeholder="Enter your password"
+              type="password" minLength={8} required
+              placeholder="At least 8 characters"
               {...register("password", {
                 required: true,
               })}
             />
-            <Button type="submit" className="w-full">
+            <Button disabled={isSubmitting} type="submit" className="w-full">
               Create Account
             </Button>
           </div>

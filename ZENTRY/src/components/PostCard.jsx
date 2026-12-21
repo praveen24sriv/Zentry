@@ -1,22 +1,3 @@
-import React from "react";
-import appwriteService from "../appwrite/config";
-import { Link } from "react-router-dom";
-
-function PostCard({ $id, title, featuredImage }) {
-  return (
-    <Link to={`/post/${$id}`}>
-      <div className="w-full bg-gray-100 rounded-xl p-4">
-        <div className="w-full justify-center mb-4">
-          <img
-            src={appwriteService.getFilePreview(featuredImage)}
-            alt={title}
-            className="rounded-xl"
-          />
-        </div>
-        <h2 className="text-xl font-bold">{title}</h2>
-      </div>
-    </Link>
-  );
-}
-
-export default PostCard;
+import {Link} from "react-router-dom";
+import api from "../appwrite/config";
+export default function PostCard({$id,title,featuredImage,status,$createdAt}){return <Link to={"/post/"+$id}><img loading="lazy" src={api.getFilePreview(featuredImage)} alt=""/><small>{status==="inactive"?"Draft · ":""}{new Date($createdAt).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}</small><h3>{title}</h3></Link>}

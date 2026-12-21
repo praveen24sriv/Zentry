@@ -25,6 +25,7 @@ export default function Post() {
   }, [slug, navigate]);
 
   const deletePost = () => {
+    if (!window.confirm("Delete this story and its cover image?")) return;
     appwriteService.deletePost(post.$id).then((status) => {
       if (status) {
         appwriteService.deleteFile(post.featuredImage);
@@ -34,7 +35,7 @@ export default function Post() {
   };
 
   return post ? (
-    <div className="py-8">
+    <div className="article">
       <Container>
         <div className="w-full flex justify-center mb-4 relative border rounded-xl p-2">
           <img

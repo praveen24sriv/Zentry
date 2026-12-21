@@ -4,7 +4,7 @@ function Select({ options, label, className, ...props }, ref) {
   const id = useId();
   return (
     <div className="w-full">
-      {label && <label htmlFor={id} className=""></label>}
+      {label && <label htmlFor={id}>{label}</label>}
       <select
         {...props}
         id={id}
@@ -13,7 +13,7 @@ function Select({ options, label, className, ...props }, ref) {
       >
         {options?.map((option) => (
           <option key={option} value={option}>
-            {option}
+            {option==="active"?"Published":"Private draft"}
           </option>
         ))}
       </select>
