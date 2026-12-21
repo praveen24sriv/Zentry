@@ -1,53 +1,23 @@
-import React from "react";
-import { Editor } from "@tinymce/tinymce-react";
-import { Controller } from "react-hook-form";
+import { useEffect, useRef } from "react";
+import { useController } from "react-hook-form";
+import Quill from "quill";
+import "quill/dist/quill.snow.css";
+import DOMPurify from "dompurify";
 
-export default function RTE({ name, control, label, defaultValue = "" }) {
-  return (
-    <div className="w-full">
-      {label && <label className="inline-block mb-1 pl-1">{label}</label>}
-
-      <Controller
-        name={name || "content"}
-        control={control}
-        render={({ field: { onChange } }) => (
-          <Editor
-            initialValue={defaultValue}
-            init={{
-              initialValue: defaultValue,
-              height: 500,
-              menubar: true,
-              plugins: [
-                "image",
-                "advlist",
-                "autolink",
-                "lists",
-                "link",
-                "image",
-                "charmap",
-                "preview",
-                "anchor",
-                "searchreplace",
-                "visualblocks",
-                "code",
-                "fullscreen",
-                "insertdatetime",
-                "media",
-                "table",
-                "code",
-                "help",
-                "wordcount",
-                "anchor",
-              ],
-              toolbar:
-                "undo redo | blocks | image | bold italic forecolor | alignleft aligncenter bold italic forecolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent |removeformat | help",
-              content_style:
-                "body { font-family:Helvetica,Arial,sans-serif; font-size:14px }",
-            }}
-            onEditorChange={onChange}
-          />
-        )}
-      />
-    </div>
-  );
+export default function RTE({name, control, label, defaultValue = ""}) {
+  const host = useRef(null);
+  const {field: {onChange}} = useController({name, control, defaultValue});
+  useEffect(() => {
+    const root = host.current;
+    const editor = new Quill(root.appendChild(document.createElement("div")), {
+      theme: "snow",
+      modules: {toolbar: [[{header:[1,2,3,false]}],["bold","italic","underline","link"],[{list:"ordered"},{list:"bullet"}],["blockquote","code-block","clean"]]}
+    });
+    editor.root.style.minHeight = "260px";
+    editor.clipboard.dangerouslyPasteHTML(DOMPurify.sanitize(defaultValue));
+    const change = () => onChange(editor.getSemanticHTML());
+    editor.on("text-change",change);
+    return () => {editor.off("text-change",change); root.replaceChildren();};
+  }, [onChange, defaultValue]);
+  return <div>{label}<div className="bg-white text-left" ref={host}/></div>;
 }

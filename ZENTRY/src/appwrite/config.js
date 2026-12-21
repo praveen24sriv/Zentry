@@ -2,6 +2,12 @@ import conf from "../conf/conf.js";
 import { Client, ID, Databases, Storage, Query } from "appwrite";
 import { Permission, Role } from "appwrite";
 
+export function permissions(uid, status) {
+  const owner = Role.user(uid);
+  return [Permission.read(status === "active" ? Role.any() : owner),
+    Permission.update(owner), Permission.delete(owner)];
+}
+
 export class Service {
   client = new Client();
   databases;
@@ -27,14 +33,14 @@ export class Service {
           featuredImage,
           status,
           userID: userId,
-        }
+        }, permissions(userId, status)
       );
     } catch (error) {
       console.log("Appwrite serive :: createPost :: error", error);
     }
   }
 
-  async updatePost(slug, { title, content, featuredImage, status }) {
+  async updatePost(slug, { title, content, featuredImage, status, userId }) {
     try {
       return await this.databases.updateDocument(
         conf.appwriteDatabaseId,
@@ -45,7 +51,7 @@ export class Service {
           content,
           featuredImage,
           status,
-        }
+        }, permissions(userId, status)
       );
     } catch (error) {
       console.log("Appwrite serive :: updatePost :: error", error);
@@ -94,20 +100,21 @@ export class Service {
 
   // file upload service
 
-  async uploadFile(file) {
+  async uploadFile(file, uid) {
     try {
       return await this.bucket.createFile(
         conf.appwriteBucketId,
         ID.unique(),
         file,
-        [
-          Permission.read(Role.any()), // 👈 REQUIRED for public preview
-        ]
+        permissions(uid, "inactive")
       );
     } catch (error) {
-      console.log("Appwrite service :: uploadFile :: error", error);
-      return false;
+      throw error;
     }
+  }
+
+  setImageAccess(id, uid, status) {
+    return this.bucket.updateFile(conf.appwriteBucketId, id, undefined, permissions(uid,status));
   }
 
   async deleteFile(fileId) {
@@ -121,7 +128,7 @@ export class Service {
   }
 
   getFilePreview(fileId) {
-    return this.bucket.getFilePreview(conf.appwriteBucketId, fileId);
+    return this.bucket.getFileView(conf.appwriteBucketId, fileId);
   }
 }
 

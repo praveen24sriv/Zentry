@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 export default function PostForm({ post }) {
-  const { register, handleSubmit, watch, setValue, control, getValues } =
+  const { register, handleSubmit, watch, setValue, control, formState: {isSubmitting} } =
     useForm({
       defaultValues: {
         title: post?.title || "",
@@ -19,38 +19,30 @@ export default function PostForm({ post }) {
   const navigate = useNavigate();
   const userData = useSelector((state) => state.auth.userData);
 
+  const [error, setError] = React.useState("");
   const submit = async (data) => {
-    if (post) {
-      const file = data.image[0]
-        ? await appwriteService.uploadFile(data.image[0])
-        : null;
-
-      if (data.image[0] && !file) return;
-
-      const dbPost = await appwriteService.updatePost(post.$id, {
-        ...data,
-        featuredImage: file ? file.$id : undefined,
-      });
-
-      if (dbPost) {
-        if (file) await appwriteService.deleteFile(post.featuredImage);
-        navigate(`/post/${dbPost.$id}`);
-      }
-    } else {
-      const file = await appwriteService.uploadFile(data.image[0]);
-
-      if (file) {
-        const fileId = file.$id;
-        data.featuredImage = fileId;
-        const dbPost = await appwriteService.createPost({
-          ...data,
-          userId: userData?.$id,
-        });
-
-        if (dbPost) {
-          navigate(`/post/${dbPost.$id}`);
-        }
-      }
+    setError("");
+    const userId = userData?.$id;
+    if (!userId || (post && post.userID !== userId)) return setError("Author access required.");
+    let uploaded;
+    let saved = false;
+    try {
+      if (data.image?.[0]) uploaded = await appwriteService.uploadFile(data.image[0], userId);
+      const featuredImage = uploaded?.$id || post?.featuredImage;
+      if (!featuredImage) throw Error("Select an image.");
+      const values = {...data, userId, featuredImage};
+      if (post?.status === "active" && data.status !== "active")
+        await appwriteService.setImageAccess(post.featuredImage, userId, "inactive");
+      const result = post ? await appwriteService.updatePost(post.$id, values)
+        : await appwriteService.createPost(values);
+      if (!result) throw Error("Could not save. Check your connection and use a unique slug.");
+      saved = true;
+      if (data.status === "active") await appwriteService.setImageAccess(featuredImage,userId,data.status);
+      if (uploaded && post) await appwriteService.deleteFile(post.featuredImage);
+      navigate("/post/" + result.$id);
+    } catch (e) {
+      if (uploaded && !saved) await appwriteService.deleteFile(uploaded.$id);
+      setError(saved ? "Post saved. Reopen it to retry image publishing." : e.message);
     }
   };
 
@@ -60,20 +52,20 @@ export default function PostForm({ post }) {
         .trim()
         .toLowerCase()
         .replace(/[^a-zA-Z\d\s]+/g, "-")
-        .replace(/\s/g, "-");
+        .replace(/\s/g, "-").replace(/^-+/, "").slice(0,36);
 
     return "";
   }, []);
 
   React.useEffect(() => {
     const subscription = watch((value, { name }) => {
-      if (name === "title") {
+      if (!post && name === "title") {
         setValue("slug", slugTransform(value.title), { shouldValidate: true });
       }
     });
 
     return () => subscription.unsubscribe();
-  }, [watch, slugTransform, setValue]);
+  }, [watch, slugTransform, setValue, post]);
 
   return (
     <form onSubmit={handleSubmit(submit)} className="flex flex-wrap">
@@ -86,7 +78,7 @@ export default function PostForm({ post }) {
         />
         <Input
           label="Slug :"
-          placeholder="Slug"
+          placeholder="Slug" readOnly={!!post}
           className="mb-4"
           {...register("slug", { required: true })}
           onInput={(e) => {
@@ -99,7 +91,7 @@ export default function PostForm({ post }) {
           label="Content :"
           name="content"
           control={control}
-          defaultValue={getValues("content")}
+          defaultValue={post?.content || ""}
         />
       </div>
       <div className="w-1/3 px-2">
@@ -125,8 +117,9 @@ export default function PostForm({ post }) {
           className="mb-4"
           {...register("status", { required: true })}
         />
+        {error && <p role="alert">{error}</p>}
         <Button
-          type="submit"
+          type="submit" disabled={isSubmitting}
           bgColor={post ? "bg-green-500" : undefined}
           className="w-full"
         >

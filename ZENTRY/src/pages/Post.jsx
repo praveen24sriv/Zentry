@@ -1,3 +1,4 @@
+import DOMPurify from "dompurify";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import appwriteService from "../appwrite/config";
@@ -58,7 +59,7 @@ export default function Post() {
         <div className="w-full mb-6">
           <h1 className="text-2xl font-bold">{post.title}</h1>
         </div>
-        <div className="browser-css">{parse(post.content)}</div>
+        <div className="browser-css">{parse(DOMPurify.sanitize(post.content || "", {USE_PROFILES:{html:true}, FORBID_TAGS:["style","form"], FORBID_ATTR:["style"]}))}</div>
       </Container>
     </div>
   ) : null;
