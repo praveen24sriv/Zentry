@@ -15,6 +15,8 @@ Zentry is a blogging platform for reading public stories, writing private drafts
 - Confirm your email from the editor and select **Published** to share the story. Edit the title or body later without changing its URL.
 - Use the initial in the upper-right corner to check the signed-in name or log out. As the reader scrolls, the sticky header collapses the Zentry wordmark to a single Z.
 
+- Tap the heart to like a published story or tap again to undo. Readers see only the count. Comments appear newest first in batches of ten. Commenters and story authors can remove comments.
+
 ## Screenshots
 
 | Reading a published story | Signed-in mobile home |
@@ -82,13 +84,15 @@ Set up a separate development project before testing writes. The client configur
 1. Register the development hostname as a web platform and enable email/password authentication.
 2. Create a posts table with text fields `title`, `featuredImage`, `status`, `userID` and a medium-text field `content`. The row ID is the story slug. Status values are `active` and `inactive`.
 3. Create a storage bucket for cover images. Enable row security on the table and file security on the bucket. Grant signed-in users **Create** only at the table and bucket level. Avoid global read permissions so drafts stay private.
-4. Create `ZENTRY/.env.local` with the public identifiers below. Never put an Appwrite server key in a Vite variable.
+4. Create a Responses table with required text `thread` and optional text `payload`. Enable row security and grant signed-in users Create only. Responses are public and remain readable by API after an article is unpublished or deleted. The UI displays no liker list, but row permissions contain account IDs. Display names and one-like behavior are client-managed. Use server validation and moderation for stronger abuse protection.
+5. Create `ZENTRY/.env.local` with the public identifiers below. Never put an Appwrite server key in a Vite variable.
 
 ```dotenv
 VITE_APPWRITE_ENDPOINT=https://<region>.cloud.appwrite.io/v1
 VITE_APPWRITE_PROJECT_ID=
 VITE_APPWRITE_DATABASE_ID=
 VITE_APPWRITE_COLLECTION_ID=
+VITE_RESPONSES_ID=
 VITE_APPWRITE_BUCKET_ID=
 ```
 

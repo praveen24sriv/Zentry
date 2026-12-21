@@ -1,3 +1,4 @@
+import Responses from "../components/Responses";
 import Bookmark from "../components/Bookmark";
 import {author,body} from "../appwrite/story";
 import {resetFeed} from "../appwrite/feed";
@@ -67,6 +68,7 @@ export default function Post() {
         <div className="byline"><span>Written by <strong>{author(post)}</strong></span>
           {post.status==="active"?<Bookmark id={post.$id}/>:<span>Private draft</span>}
         </div>
+        {post.status==="active" && <Responses key={post.$id+":"+userData?.$id} post={post} user={userData}/> }
       </Container>
     </div>
   ) : <div className="article skeleton" role="status" aria-label="Loading story"/>;
