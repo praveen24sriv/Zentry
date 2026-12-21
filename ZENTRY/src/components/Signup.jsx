@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import authService from "../appwrite/auth";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { login } from "../store/authSlice";
 import { Button, Input, Logo } from "./index.js";
 import { useDispatch } from "react-redux";
 import { useForm } from "react-hook-form";
 
 function Signup() {
-  const navigate = useNavigate();
+  const {state} = useLocation();
   const [error, setError] = useState("");
   const dispatch = useDispatch();
   const { register, handleSubmit, formState: {isSubmitting} } = useForm();
@@ -27,7 +27,7 @@ function Signup() {
       if (userData) {
         const userData = await authService.getCurrentUser();
         if (userData) dispatch(login({ userData }));
-        navigate("/");
+        else setError("Session unavailable. Please sign in again.");
       }
     } catch (error) {
       sessionStorage.setItem("signup-errors", String(Number(sessionStorage.getItem("signup-errors"))+1));
@@ -42,7 +42,7 @@ function Signup() {
         </h2>
         <p className="mt-2 text-center text-base text-black/60">
           Already have an account?&nbsp;
-          <Link
+          <Link state={state}
             to="/login"
             className="font-medium text-primary transition-all duration-200 hover:underline"
           >

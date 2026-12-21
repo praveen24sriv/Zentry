@@ -24,6 +24,8 @@ function App() {
       .finally(() => setLoading(false));
   }, []);
 
+  React.useLayoutEffect(()=>{window.scrollTo(0,0)},[location.pathname]);
+
   return !loading || location.pathname === "/" ? (
     <div className="shell">
       <div className="w-full block">

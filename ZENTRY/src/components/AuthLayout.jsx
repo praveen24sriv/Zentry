@@ -1,30 +1,11 @@
-import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import {useSelector} from "react-redux";
+import {Navigate, useLocation} from "react-router-dom";
 
-export default function Protected({ children, authentication = true }) {
-  const navigate = useNavigate();
-  const [loader, setLoader] = useState(true);
-  const authStatus = useSelector((state) => state.auth.status);
-
-  useEffect(() => {
-    //TODO: make it more easy to understand
-
-    // if (authStatus ===true){
-    //     navigate("/")
-    // } else if (authStatus === false) {
-    //     navigate("/login")
-    // }
-
-    //let authValue = authStatus === true ? true : false
-
-    if (authentication && authStatus !== authentication) {
-      navigate("/login");
-    } else if (!authentication && authStatus !== authentication) {
-      navigate("/");
-    }
-    setLoader(false);
-  }, [authStatus, navigate, authentication]);
-
-  return loader ? <h1>Loading...</h1> : <>{children}</>;
+export default function Protected({children,authentication=true}){
+  const signedIn=useSelector(s=>s.auth.status);
+  const {pathname,search,state}=useLocation();
+  if(signedIn===authentication)return children;
+  if(!signedIn)return <Navigate replace to="/login" state={{from:pathname+search}}/>;
+  const from=state?.from;
+  return <Navigate replace to={typeof from==="string" && /^\/(post\/|edit-post\/|add-post|all-posts)/.test(from)?from:"/"}/>;
 }

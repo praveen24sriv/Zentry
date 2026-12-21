@@ -107,7 +107,7 @@ export default function Bookmark({id}){
       const content=<><IconComponent size={18} aria-hidden="true" fill={on?"currentColor":"none"}/><span aria-live="polite">{count}</span></>;
       return user?<button key={type} className="bookmark" type="button"
         aria-pressed={!!on} aria-label={label} title={label} onClick={()=>toggle(type)}>{content}</button>:
-        <Link key={type} className="bookmark" to="/login" title={"Sign in to "+type}
+        <Link key={type} className="bookmark" to="/login" state={{from:"/post/"+id}} title={"Sign in to "+type}
           aria-label={count+" "+type+"s. Sign in to "+type}>{content}</Link>;
     })}
   </div>;

@@ -56,7 +56,7 @@ export class AuthService {
     try {
       await this.account.deleteSession("current");
     } catch (error) {
-      console.log("Appwrite serive :: logout :: error", error);
+      if(error.code!==401)throw error;
     }
   }
 }

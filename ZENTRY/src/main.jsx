@@ -5,7 +5,7 @@ import App from "./App.jsx";
 import "./index.css";
 import { Provider } from "react-redux";
 import store from "./store/store.js";
-import { RouterProvider, createBrowserRouter } from "react-router-dom";
+import { Link, RouterProvider, createBrowserRouter } from "react-router-dom";
 import Home from "./pages/Home.jsx";
 import { AuthLayout, Login } from "./components/index.js";
 
@@ -22,6 +22,7 @@ const router = createBrowserRouter([
     path: "/",
     element: <App />,
     children: [
+      {path:"*",element:<section className="empty"><h2>Page not found</h2><Link to="/">Browse stories</Link></section>},
       {path:"/verify",element:<VerifyEmail/>},
       {
         path: "/",

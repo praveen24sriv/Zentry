@@ -51,7 +51,7 @@ export default function Header() {
       <div className="links">
         <NavLink className="explore" to="/">Explore</NavLink>
         <Theme />
-        {user ? <NavLink to="/all-posts">Library</NavLink> : <Link to="/login">Sign in</Link>}
+        {user ? <NavLink to="/all-posts">Library</NavLink> : <Link to="/login" state={{from:location.pathname}}>Sign in</Link>}
         <Link className="pill" to={user ? "/add-post" : "/signup"}>
           <PenLine size={16}/>{user ? "Write" : "Get started"}
         </Link>

@@ -18,14 +18,27 @@ export default function Post() {
 
   const isAuthor = post && userData ? (post.userID ?? post.userId) === userData.$id : false;
 
-  useEffect(() => {
-    if (slug) {
-      appwriteService.getPost(slug).then((post) => {
-        if (post) setPost(post);
-        else navigate("/");
-      });
-    } else navigate("/");
-  }, [slug, navigate]);
+  const [attempt,retry]=useState(0);
+  const [failed,fail]=useState(false);
+  const [deleteError,setDeleteError]=useState(false);
+  useEffect(()=>{
+    let active=true;
+    fail(false);
+    setPost(null);
+    appwriteService.getPost(slug).then(result=>{
+      if(!active)return;
+      if(result)setPost(result);
+      else fail(true);
+    });
+    return ()=>{active=false};
+  },[slug,attempt]);
+  useEffect(()=>{
+    if(post)document.title=post.title+" · Zentry";
+    return ()=>{document.title="Zentry"};
+  },[post]);
+  if(failed)return <section className="empty"><h2>Story unavailable</h2>
+    <p>This story may be private, removed or temporarily unavailable.</p>
+    <button onClick={()=>retry(n=>n+1)}>Try again</button><Link to="/">Browse stories</Link></section>;
 
   const deletePost = () => {
     if (!window.confirm("Delete this story and its cover image?")) return;
@@ -33,13 +46,14 @@ export default function Post() {
       if (status) {
         resetFeed(); if(post.featuredImage) await appwriteService.deleteFile(post.featuredImage);
         navigate("/");
-      }
+      } else setDeleteError(true);
     });
   };
 
-  return post ? (
+  return post?.$id===slug ? (
     <div className="article">
       <Container>
+        {deleteError&&<p role="alert">Couldn’t delete the story. Please retry.</p>}
         <div className="w-full flex justify-center mb-4 relative border rounded-xl p-2">
           {post.featuredImage && <img
             src={appwriteService.getFilePreview(post.featuredImage)}
