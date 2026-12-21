@@ -1,1 +1,3 @@
-export default function Logo(){return <span className="brand"><i aria-hidden="true"/>Zentry</span>}
+export default function Logo() {
+  return <span className="brand" aria-label="Zentry">Z<span>entry</span></span>;
+}
