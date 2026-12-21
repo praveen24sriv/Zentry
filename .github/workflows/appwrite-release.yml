@@ -1,0 +1,22 @@
+name: Verify Appwrite release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/appwrite-release.yml', '.github/appwrite-index.sha256']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://zentry-praveen.appwrite.network/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the published Appwrite release against its recorded index
+        run: |
+          curl --fail --silent --show-error --retry 3 https://zentry-praveen.appwrite.network/ -o /tmp/zentry-index.html
+          echo "$(cat .github/appwrite-index.sha256)  /tmp/zentry-index.html" | sha256sum --check
