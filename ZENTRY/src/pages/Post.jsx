@@ -65,7 +65,7 @@ export default function Post() {
         </div>
         <div className="browser-css">{parse(DOMPurify.sanitize(body(post.content || ""), {USE_PROFILES:{html:true}, FORBID_TAGS:["style","form"], FORBID_ATTR:["style"]}))}</div>
         <div className="byline"><span>Written by <strong>{author(post)}</strong></span>
-          {post.status==="active"?<Bookmark key={post.$id+":"+userData?.$id} id={post.$id} created={post.$createdAt}/>:<span>Private draft</span>}
+          {post.status==="active"?<Bookmark key={post.$id+":"+userData?.$id} id={post.$id}/>:<span>Private draft</span>}
         </div>
       </Container>
     </div>

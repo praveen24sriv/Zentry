@@ -15,7 +15,8 @@ Zentry is a blogging platform for reading public stories, writing private drafts
 - Confirm your email from the editor and select **Published** to share the story. Edit the title or body later without changing its URL.
 - Use the initial in the upper-right corner to check the signed-in name or log out. As the reader scrolls, the sticky header collapses the Zentry wordmark to a single Z.
 
-- Published stories show heart and bookmark totals. Select either icon again to undo. Public save totals start at rollout. Existing private bookmarks remain in Saved.
+- Hearts and bookmarks update immediately. Tapping again reverses the action. After 800 ms of inactivity the client sends changed selections for the article together. Canceled taps make no write. Navigation attempts an early flush. Pending choices can be retried in the same tab.
+- One private row per account, story version and action prevents duplicate likes even on concurrent requests. Rows store a hashed key and a story reference without names. Existing private bookmarks remain in Saved and public save counts start at rollout.
 
 ## Screenshots
 
@@ -84,7 +85,7 @@ Set up a separate development project before testing writes. The client configur
 1. Register the development hostname as a web platform and enable email/password authentication.
 2. Create a posts table with text fields `title`, `featuredImage`, `status`, `userID` and a medium-text field `content`. The row ID is the story slug. Status values are `active` and `inactive`.
 3. Create a storage bucket for cover images. Enable row security on the table and file security on the bucket. Grant signed-in users **Create** only at the table and bucket level. Avoid global read permissions so drafts stay private.
-4. Create a Responses table with required text `thread`. Enable row security and grant signed-in users Create only. Each increment or reversal has a random ID, public read permission and a story key with the action and sign. The counter rows contain no reader names or account IDs. Private account preferences remember selections. Counts are approximate because direct submissions can bypass UI checks.
+4. Create a Responses table with required text `thread`, row security on and no client access. Set the database and table IDs in `counters/src/main.js`. Deploy `counters/` as a Node.js 22 Appwrite function with entrypoint `src/main.js`, public execution for totals and only `rows.read` and `rows.write` scopes. Keep the dynamic key server-side. The function validates the session JWT for writes and only processes published stories. Run `node counters/test.mjs` for mocked concurrency and access tests.
 5. Create `ZENTRY/.env.local` with the public identifiers below. Never put an Appwrite server key in a Vite variable.
 
 ```dotenv
@@ -92,7 +93,7 @@ VITE_APPWRITE_ENDPOINT=https://<region>.cloud.appwrite.io/v1
 VITE_APPWRITE_PROJECT_ID=
 VITE_APPWRITE_DATABASE_ID=
 VITE_APPWRITE_COLLECTION_ID=
-VITE_RESPONSES_ID=
+VITE_COUNTERS_FUNCTION=
 VITE_APPWRITE_BUCKET_ID=
 ```
 
