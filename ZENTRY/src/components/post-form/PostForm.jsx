@@ -1,3 +1,4 @@
+import {body,signedBody} from "../../appwrite/story";
 import VerifyPrompt from "../Verify";
 import auth from "../../appwrite/auth";
 import {Query} from "appwrite";
@@ -15,7 +16,7 @@ export default function PostForm({ post }) {
       defaultValues: {
         title: post?.title || "",
         slug: post?.$id || "",
-        content: post?.content || "",
+        content: body(post?.content || ""),
         status: post?.status || "active",
       },
     });
@@ -28,8 +29,8 @@ export default function PostForm({ post }) {
     setError("");
     const userId = userData?.$id;
     if (!userId || (post && post.userID !== userId)) return setError("Author access required.");
-    if (!data.title.trim() || !data.slug || !data.content.replace(/<[^>]+>/g,"").trim()) return setError("Add a title, URL and story text.");
-    if (!post && Date.now()-Number(localStorage.getItem("zentry-last-"+userId))<30000)
+    if (!data.title.trim() || !data.slug || (data.status==="active" && !body(data.content).replace(/<[^>]+>/g,"").trim())) return setError("Add a title, URL and story text.");
+    if (!post && data.status==="active" && Date.now()-Number(localStorage.getItem("zentry-last-"+userId))<30000)
       return setError("Please wait 30 seconds between new stories.");
     let uploaded;
     let saved = false;
@@ -44,9 +45,9 @@ export default function PostForm({ post }) {
         if (recent.documents.length>=10)return setError("Limit reached: 10 new stories in 24 hours.");
       }
       if (data.image?.[0]) uploaded = await appwriteService.uploadFile(data.image[0], userId);
-      const featuredImage = uploaded?.$id || post?.featuredImage;
-      if (!featuredImage) throw Error("Select an image.");
-      const values = {...data, userId, featuredImage};
+      const featuredImage = uploaded?.$id || post?.featuredImage || "";
+      if (!featuredImage && data.status==="active") throw Error("Select an image.");
+      const values = {...data, content:signedBody(data.content,userData.name), userId, featuredImage};
       if (post?.status === "active" && data.status !== "active")
         await appwriteService.setImageAccess(post.featuredImage, userId, "inactive");
       const result = post ? await appwriteService.updatePost(post.$id, values)
@@ -54,10 +55,10 @@ export default function PostForm({ post }) {
       if (!result) throw Error("Could not save. Check your connection and use a unique slug.");
       saved = true;
       resetFeed();
-      if(!post)localStorage.setItem("zentry-last-"+userId,String(Date.now()));
+      if(!post && data.status==="active")localStorage.setItem("zentry-last-"+userId,String(Date.now()));
       if (data.status === "active") await appwriteService.setImageAccess(featuredImage,userId,data.status);
-      if (uploaded && post) await appwriteService.deleteFile(post.featuredImage);
-      navigate("/post/" + result.$id);
+      if (uploaded && post?.featuredImage) await appwriteService.deleteFile(post.featuredImage);
+      navigate(data.status==="inactive"?"/all-posts?tab=Drafts":"/post/" + result.$id);
     } catch (e) {
       if(!saved && post?.status==="active" && data.status!=="active")
         await appwriteService.setImageAccess(post.featuredImage,userId,"active").catch(()=>{});
@@ -88,7 +89,7 @@ export default function PostForm({ post }) {
   }, [watch, slugTransform, setValue, post]);
 
   return (
-    <form onSubmit={handleSubmit(submit,()=>setError("Add a title, a valid URL and a cover image."))} className="compose">
+    <form onSubmit={handleSubmit(submit,()=>setError("Add a title, a valid URL."))} className="compose">
       <div className="w-2/3 px-2">
         <Input
           label={post?"Edit story":"New story"}
@@ -111,7 +112,7 @@ export default function PostForm({ post }) {
           label="Story"
           name="content"
           control={control}
-          defaultValue={post?.content || ""}
+          defaultValue={body(post?.content || "")}
         /></React.Suspense>
       </div>
       <div className="w-1/3 px-2">
@@ -120,9 +121,9 @@ export default function PostForm({ post }) {
           type="file"
           className="mb-4"
           accept="image/png,image/jpeg,image/webp"
-          {...register("image", { required: !post })}
+          {...register("image", { required: false })}
         />
-        {post && (
+        {post?.featuredImage && (
           <div className="w-full mb-4">
             <img
               src={appwriteService.getFilePreview(post.featuredImage)}
@@ -146,6 +147,13 @@ export default function PostForm({ post }) {
         >
           {isSubmitting ? "Saving…" : watch("status")==="inactive" ? "Save draft" : post ? "Update" : "Publish"}
         </Button>
+        {post?.status==="inactive" && <button className="more" type="button" disabled={isSubmitting} onClick={async()=>{
+          if(!window.confirm("Delete this private draft?"))return;
+          if(!await appwriteService.deletePost(post.$id))return setError("Could not delete draft.");
+          resetFeed();
+          if(post.featuredImage)await appwriteService.deleteFile(post.featuredImage);
+          navigate("/all-posts?tab=Drafts",{replace:true});
+        }}>Delete draft</button>}
       </div>
     </form>
   );

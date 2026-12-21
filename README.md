@@ -1,6 +1,6 @@
 # Zentry
 
-[Open Zentry](https://zentry-praveen.appwrite.network/) · [Read the sample post](https://zentry-praveen.appwrite.network/post/testing) · [Deployments](https://github.com/praveen24sriv/Zentry/deployments)
+[Open Zentry](https://zentry-praveen.appwrite.network/) · [Read the sample post](https://zentry-praveen.appwrite.network/post/the-world-literally-runs-on-trust) · [Deployments](https://github.com/praveen24sriv/Zentry/deployments)
 
 Zentry is a blogging platform for reading public stories, writing private drafts and publishing illustrated posts. The React frontend and the Appwrite backend run on the same Appwrite project.
 
@@ -10,7 +10,8 @@ Zentry is a blogging platform for reading public stories, writing private drafts
 
 - Browse the newest published stories or search titles without signing in.
 - Create an account, then open **Write** to add a title, URL slug, rich text and a cover image.
-- Choose **Private draft** to save a work in progress. Find it again under **Library → Drafts**.
+- Choose **Private draft** to save a work in progress. Saving opens **Library → Drafts**. Drafts can be saved without a cover and reopen in the editor. All and My stories show only published posts.
+- Use **Save** beside the author at the end of a published story to bookmark it under **Library → Saved**. Bookmarks use Appwrite account preferences.
 - Confirm your email from the editor and select **Published** to share the story. Edit the title or body later without changing its URL.
 - Use the initial in the upper-right corner to check the signed-in name or log out. As the reader scrolls, the sticky header collapses the Zentry wordmark to a single Z.
 
@@ -26,7 +27,7 @@ Zentry is a blogging platform for reading public stories, writing private drafts
 
 ## Performance and themes
 
-- The first visit follows the device theme. The sun or moon control saves a browser preference before the next page paints.
+- Each page load starts in light mode. Switch to dark mode from the header while browsing.
 - Home and Library render nine stories per page. A tenth row controls **Load more**. The cursor follows the last displayed story. Lists request only the ID, creation date, title, status and cover ID. Articles load separately.
 - Title searches wait 300 ms before querying Appwrite. Filters run on the database. Loading placeholders reserve space while requests complete.
 - An in-memory cache holds up to 24 result pages for 30 seconds and shares identical in-flight requests. Local saves, deletes and logout clear it. Returning readers may see a stale card briefly after another author changes a post.
@@ -34,7 +35,7 @@ Zentry is a blogging platform for reading public stories, writing private drafts
 
 ## Publishing and abuse controls
 
-The editor checks email verification before publishing, allows private drafts and checks for ten existing stories created within the past 24 hours. It also spaces new stories by 30 seconds in the current browser. Signup uses a honeypot and a simple arithmetic prompt for fast submissions or repeated errors. Readers can open a public GitHub report from a published story. Keep personal details out of issue reports.
+The editor checks email verification before publishing, allows private drafts and checks for ten existing stories created within the past 24 hours. It also spaces new stories by 30 seconds in the current browser. Signup uses a honeypot and a simple arithmetic prompt for fast submissions or repeated errors.
 
 These checks run in the client. They are bypassable by direct API calls and do not replace server-side quotas, enforced verification, CAPTCHA or private moderation. Appwrite row and file permissions remain the access boundary. Add the deployed hostname as a web platform and allow the **/verify** callback.
 

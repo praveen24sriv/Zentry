@@ -85,3 +85,11 @@ header nav{height:78px}
 .verify-page{max-width:600px;margin:10vh auto;padding:24px}
 .verify-page a{text-decoration:underline}
 .report{display:inline-block;margin-top:32px;font-size:14px;color:var(--muted);text-decoration:underline}
+.article .browser-css,.article .browser-css :is(p,li,span,blockquote),.stories h3,.ql-editor p{word-break:normal;overflow-wrap:break-word;hyphens:none;white-space:normal}
+.article .browser-css pre{white-space:pre-wrap}
+.byline{max-width:700px;margin:38px auto 0;border-top:1px solid var(--line);padding-top:22px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--muted)}
+.byline strong{color:var(--ink)}
+.article .byline .bookmark{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);padding:9px 16px;border-radius:30px;color:var(--ink);background:var(--paper);font-size:15px}
+.draft-cover{aspect-ratio:1.55;background:var(--line);border-radius:10px;display:grid;place-items:center;margin-bottom:18px}
+.filters{flex-wrap:wrap}
+@media(max-width:480px){.filters button{padding:7px 9px}.filters{gap:2px;font-size:13px}}

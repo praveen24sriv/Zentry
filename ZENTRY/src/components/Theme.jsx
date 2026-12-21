@@ -6,7 +6,6 @@ export default function Theme(){
   return <button type="button" className="theme" title={label} aria-label={label} onClick={()=>{
     const next=dark?"light":"dark";
     document.documentElement.dataset.theme=next;
-    try {localStorage.setItem("zentry-theme",next)} catch {}
     setDark(!dark);
   }}>{dark?<Sun size={19}/>:<Moon size={19}/>}</button>
 }

@@ -6,8 +6,8 @@ export function resetFeed() {
   pages.clear();
   requests.clear();
 }
-export function getPage({user,library,filter,term,cursor}) {
-  const key = JSON.stringify([user,library,filter,term,cursor]);
+export function getPage({user,library,filter,term,cursor,saved=[]}) {
+  const key = JSON.stringify([user,library,filter,term,cursor,saved]);
   const hit = pages.get(key);
   if (hit && hit.until > Date.now()) return Promise.resolve(hit.page);
   if (requests.has(key)) return requests.get(key);
@@ -15,9 +15,13 @@ export function getPage({user,library,filter,term,cursor}) {
     Query.orderDesc("$createdAt"), Query.limit(10),
     Query.select(["$id","$createdAt","title","featuredImage","status"])
   ];
-  if (!library) queries.push(Query.equal("status","active"));
-  if (library && filter !== "All") queries.push(Query.equal("userID",user));
-  if (library && filter === "Drafts") queries.push(Query.equal("status","inactive"));
+  const drafts=library && filter==="Drafts";
+  queries.push(Query.equal("status",drafts?"inactive":"active"));
+  if (drafts || (library && filter==="My stories")) queries.push(Query.equal("userID",user));
+  if (library && filter==="Saved") {
+    if(!saved.length)return Promise.resolve({rows:[],more:false});
+    queries.push(Query.equal("$id",saved));
+  }
   if (term) queries.push(Query.contains("title",term));
   if (cursor) queries.push(Query.cursorAfter(cursor));
   const request = api.getPosts(queries).then(result => {
